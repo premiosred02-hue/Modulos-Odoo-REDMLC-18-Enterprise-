@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menú raíz: aparece en la barra superior de Odoo -->
+    <menuitem
+        id="menu_promocionesred_root"
+        name="PromocionesRed.com"
+        action="action_promocionesred_dashboard"
+        sequence="200"
+    />
+
+    <!-- ── Submenú: VENTAS (flujo principal) ─────────────────────────── -->
+    <menuitem
+        id="menu_promocionesred_ventas"
+        name="Ventas"
+        parent="menu_promocionesred_root"
+        sequence="100"
+    />
+
+    <!-- Registro de Ventas -->
+    <menuitem
+        id="menu_pr_sale"
+        name="📋 Registro de Ventas"
+        parent="menu_promocionesred_ventas"
+        action="action_pr_sale"
+        sequence="10"
+    />
+
+    <!-- Comisiones de Actores -->
+    <menuitem
+        id="menu_pr_commission"
+        name="💶 Comisiones"
+        parent="menu_promocionesred_ventas"
+        action="action_pr_commission"
+        sequence="20"
+    />
+
+    <!-- Pipeline de Leads -->
+    <menuitem
+        id="menu_pr_lead"
+        name="🎯 Pipeline de Leads"
+        parent="menu_promocionesred_ventas"
+        action="action_pr_lead"
+        sequence="30"
+    />
+
+    <!-- ── Submenú: CONFIGURACIÓN ──────────────────────────────────────── -->
+    <menuitem
+        id="menu_promocionesred_config"
+        name="Configuración"
+        parent="menu_promocionesred_root"
+        sequence="900"
+    />
+
+    <!-- Packs de Producto -->
+    <menuitem
+        id="menu_pr_pack"
+        name="📦 Packs de Producto"
+        parent="menu_promocionesred_config"
+        action="action_pr_pack"
+        sequence="10"
+    />
+
+    <!-- Actores / Red Comercial -->
+    <menuitem
+        id="menu_pr_actor"
+        name="🏪 Actores / Red Comercial"
+        parent="menu_promocionesred_config"
+        action="action_pr_actor"
+        sequence="20"
+    />
+
+    <!-- Costes Operativos -->
+    <menuitem
+        id="menu_pr_finance_config"
+        name="📊 Costes Operativos"
+        parent="menu_promocionesred_config"
+        action="action_pr_finance_config"
+        sequence="40"
+    />
+</odoo>

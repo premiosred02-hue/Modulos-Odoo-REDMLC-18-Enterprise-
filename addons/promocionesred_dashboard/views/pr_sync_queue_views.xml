@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ══════════════════════════════════════════════════════════════════
+         VISTAS: pr.sync.queue — Cola de Resiliencia Supabase → Odoo
+         Accesible desde la barra de menú de PremiosRed ADM
+         ══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Vista Lista -->
+    <record id="view_pr_sync_queue_list" model="ir.ui.view">
+        <field name="name">pr.sync.queue.list</field>
+        <field name="model">pr.sync.queue</field>
+        <field name="arch" type="xml">
+            <list string="Cola Supabase Sync" decoration-danger="status == 'failed'"
+                  decoration-success="status == 'done'"
+                  decoration-warning="status == 'pending'"
+                  decoration-info="status == 'processing'">
+                <field name="create_date" string="Recibido" widget="datetime"/>
+                <field name="table_name" string="Tabla"/>
+                <field name="supa_id" string="ID Supabase"/>
+                <field name="status" string="Estado" widget="badge"/>
+                <field name="attempts" string="Intentos"/>
+                <field name="last_attempt" string="Último intento"/>
+                <field name="lead_id" string="Lead"/>
+                <field name="sale_id" string="Venta"/>
+                <field name="partner_id" string="Contacto"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista Formulario -->
+    <record id="view_pr_sync_queue_form" model="ir.ui.view">
+        <field name="name">pr.sync.queue.form</field>
+        <field name="model">pr.sync.queue</field>
+        <field name="arch" type="xml">
+            <form string="Evento Cola Supabase">
+                <header>
+                    <button name="action_retry" type="object" string="🔄 Reintentar"
+                            class="btn-primary"
+                            invisible="status in ('done', 'processing')"/>
+                    <button name="action_mark_done" type="object" string="✅ Marcar procesado"
+                            class="btn-secondary"
+                            invisible="status == 'done'"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="pending,processing,done,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="supa_id"/></h1>
+                        <h3><field name="table_name"/></h3>
+                    </div>
+                    <group>
+                        <group string="📋 Identificación">
+                            <field name="event_type"/>
+                            <field name="source_ip"/>
+                            <field name="attempts"/>
+                            <field name="last_attempt"/>
+                            <field name="processed_at"/>
+                        </group>
+                        <group string="🔗 Registros creados">
+                            <field name="lead_id"/>
+                            <field name="sale_id"/>
+                            <field name="partner_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="📦 Payload Supabase" name="payload">
+                            <field name="payload_raw" widget="code" readonly="1"/>
+                        </page>
+                        <page string="✅ Resultado" name="result">
+                            <field name="result_json" widget="code" readonly="1"/>
+                        </page>
+                        <page string="❌ Error" name="error" invisible="not error_msg">
+                            <field name="error_msg" widget="text" readonly="1"/>
+                        </page>
+                        <page string="📝 Notas" name="notes">
+                            <field name="notes" widget="text"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Búsqueda -->
+    <record id="view_pr_sync_queue_search" model="ir.ui.view">
+        <field name="name">pr.sync.queue.search</field>
+        <field name="model">pr.sync.queue</field>
+        <field name="arch" type="xml">
+            <search string="Cola Supabase Sync">
+                <field name="supa_id" string="ID Supabase"/>
+                <field name="table_name"/>
+                <filter string="⏳ Pendientes" name="pending" domain="[('status','=','pending')]"/>
+                <filter string="❌ Fallidos" name="failed" domain="[('status','=','failed')]"/>
+                <filter string="✅ Procesados" name="done" domain="[('status','=','done')]"/>
+                <separator/>
+                <filter string="💳 Pagos" name="payments" domain="[('table_name','=','payments')]"/>
+                <filter string="👤 Perfiles" name="profiles" domain="[('table_name','=','profiles')]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_status" string="Estado" context="{'group_by': 'status'}"/>
+                    <filter name="group_table" string="Tabla" context="{'group_by': 'table_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción -->
+    <record id="action_pr_sync_queue" model="ir.actions.act_window">
+        <field name="name">Cola Supabase Sync</field>
+        <field name="res_model">pr.sync.queue</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pr_sync_queue_search"/>
+        <field name="context">{'search_default_pending': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                ✅ No hay eventos pendientes de procesar
+            </p>
+            <p>
+                Esta cola recibe automáticamente los eventos de Supabase que no pudieron
+                procesarse. El sistema los reintenta cada 10 minutos de forma automática.
+            </p>
+        </field>
+    </record>
+
+</odoo>

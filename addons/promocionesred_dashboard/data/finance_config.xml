@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!--
+            Configuración financiera de PromocionesRed (Modelo 55/45 v1.2).
+            Estos registros se crean UNA SOLA VEZ en la instalación.
+            Si pr.finance.config existe en BD, crea el registro inicial.
+        -->
+
+        <!-- Parámetros del sistema para configuración financiera -->
+        <record id="param_pvp_base" model="ir.config_parameter">
+            <field name="key">promocionesred.pvp_base</field>
+            <field name="value">6</field>
+        </record>
+
+        <record id="param_split_redlmc" model="ir.config_parameter">
+            <field name="key">promocionesred.split_redlmc_pct</field>
+            <field name="value">55</field>
+        </record>
+
+        <record id="param_split_actores" model="ir.config_parameter">
+            <field name="key">promocionesred.split_actores_pct</field>
+            <field name="value">45</field>
+        </record>
+
+        <record id="param_objetivo_packs" model="ir.config_parameter">
+            <field name="key">promocionesred.objetivo_packs</field>
+            <field name="value">100000</field>
+        </record>
+
+        <record id="param_fecha_sorteo" model="ir.config_parameter">
+            <field name="key">promocionesred.fecha_sorteo</field>
+            <field name="value">2026-12-22</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    PREMIOSRED — demo_data.xml — VACIADO INTENCIONALMENTE
+    =====================================================
+    Los datos de demostración han sido ELIMINADOS por política "zero-mock".
+    
+    La sección Empresas, Leads, Cupones y Red deben estar vacíos hasta que
+    el equipo comercial registre datos reales desde la interfaz de Odoo.
+    
+    Los Packs de producto (PTK, PTECH, PMODA, PPREM) se cargan desde:
+    → data/initial_data.xml  (carga siempre, incluso sin modo demo)
+    
+    Para pruebas internas, crear registros directamente desde la UI de Odoo
+    o usar el shell de Odoo con datos etiquetados claramente como TEST.
+-->
+<odoo>
+<data noupdate="1">
+    <!-- Sin datos demo. Ver data/initial_data.xml para datos iniciales reales. -->
+</data>
+</odoo>

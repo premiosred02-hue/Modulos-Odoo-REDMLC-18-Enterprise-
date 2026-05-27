@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="promocionesred_dashboard.PacksView">
+<div class="pr_view_container">
+
+    <!-- HEADER -->
+    <div class="pr_section_header">
+        <div>
+            <h2 class="pr_section_title">📦 Catálogo de Packs</h2>
+            <p class="pr_section_subtitle">
+                Vault 40.01 PACKS-Y-PREMIOS · 2% donación solidaria por pack · Ley Mecenazgo 49/2002
+            </p>
+        </div>
+        <div class="pr_header_actions">
+            <button class="pr_btn_secondary_outline" t-on-click="openPacksList" id="btn_packs_lista">
+                📋 Ver lista completa
+            </button>
+            <button class="pr_btn_new" t-on-click="newPack" id="btn_nuevo_pack">
+                ＋ Nuevo Pack
+            </button>
+        </div>
+    </div>
+
+    <!-- LOADING -->
+    <div t-if="state.loading" class="pr_loading_box">
+        <div class="pr_spinner"/>
+        <p>Cargando packs...</p>
+    </div>
+
+    <!-- ERROR -->
+    <div t-if="!state.loading and state.error" class="pr_alert_error">
+        ⚠️ <t t-esc="state.error"/>
+    </div>
+
+    <t t-if="!state.loading and !state.error">
+
+        <!-- KPIs globales -->
+        <div class="pr_kpi_grid">
+            <div class="pr_kpi_card pr_kpi_indigo">
+                <span class="pr_kpi_icon">📦</span>
+                <div>
+                    <div class="pr_kpi_label">Packs activos</div>
+                    <div class="pr_kpi_value pr_value_indigo"><t t-esc="activePacks.length"/></div>
+                </div>
+            </div>
+            <div class="pr_kpi_card pr_kpi_green">
+                <span class="pr_kpi_icon">🎟️</span>
+                <div>
+                    <div class="pr_kpi_label">Total vendidos</div>
+                    <div class="pr_kpi_value pr_value_green"><t t-esc="totalSold"/></div>
+                </div>
+            </div>
+            <div class="pr_kpi_card">
+                <span class="pr_kpi_icon">💶</span>
+                <div>
+                    <div class="pr_kpi_label">Ingresos totales</div>
+                    <div class="pr_kpi_value" style="color:#059669"><t t-esc="fmt(totalRevenue)"/></div>
+                </div>
+            </div>
+            <div class="pr_kpi_card pr_kpi_red">
+                <span class="pr_kpi_icon">❤️</span>
+                <div>
+                    <div class="pr_kpi_label">Fondo donaciones</div>
+                    <div class="pr_kpi_value" style="color:#dc2626"><t t-esc="fmt(totalDonations)"/></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ESTADO VACÍO -->
+        <t t-if="state.packs.length === 0">
+            <div class="pr_empty_state">
+                <div class="pr_empty_icon">📦</div>
+                <div class="pr_empty_title">Sin Packs configurados</div>
+                <div class="pr_empty_sub">
+                    Crea el primer pack de producto para empezar a operar.
+                    El pack PTK estándar tiene un precio de <b>6€</b> y <b>2% de donación</b>.
+                </div>
+                <div style="margin-top:1.25rem">
+                    <button class="pr_btn_new" t-on-click="newPack" id="btn_empty_nuevo_pack">
+                        ＋ Crear primer Pack
+                    </button>
+                </div>
+            </div>
+        </t>
+
+        <!-- CARDS DE PACKS -->
+        <t t-if="state.packs.length > 0">
+            <div class="pr_cards_grid">
+                <t t-foreach="state.packs" t-as="pack" t-key="pack.id">
+                    <div class="pr_pack_card"
+                         t-att-class="pack.pack_status !== 'active' ? 'pr_pack_inactive' : ''">
+
+                        <!-- Badge estado -->
+                        <div class="pr_pack_header">
+                            <div class="pr_pack_code"><t t-esc="pack.code"/></div>
+                            <div style="display:flex;gap:6px;align-items:center">
+                                <span class="pr_badge"
+                                      t-att-style="'background:' + statusCfg(pack.pack_status).bg + ';color:' + statusCfg(pack.pack_status).color">
+                                    <t t-esc="statusCfg(pack.pack_status).icon"/>
+                                    <t t-esc="statusCfg(pack.pack_status).label"/>
+                                </span>
+                                <button class="pr_btn_icon_sm" title="Editar pack en Odoo"
+                                        t-att-id="'btn_edit_pack_' + pack.id"
+                                        t-on-click="() =&gt; this.openPack(pack.id)">✏️</button>
+                            </div>
+                        </div>
+
+                        <!-- Nombre -->
+                        <div class="pr_pack_name"><t t-esc="pack.name"/></div>
+
+                        <!-- Precio destacado -->
+                        <div class="pr_pack_price"><t t-esc="fmt(pack.price)"/></div>
+                        <div class="pr_pack_price_label">
+                            PVP · Campaña <t t-esc="pack.campaign_year"/>
+                        </div>
+
+                        <!-- Distribución fija del negocio -->
+                        <div class="pr_pack_distribution">
+                            <div class="pr_pack_dist_item" style="color:#059669">
+                                <div class="pr_pack_dist_label">Pool Actores</div>
+                                <div class="pr_pack_dist_value">45%</div>
+                            </div>
+                            <div class="pr_pack_dist_item" style="color:#4f46e5">
+                                <div class="pr_pack_dist_label">REDROYAL</div>
+                                <div class="pr_pack_dist_value">53%</div>
+                            </div>
+                            <div class="pr_pack_dist_item" style="color:#dc2626">
+                                <div class="pr_pack_dist_label">Donación</div>
+                                <div class="pr_pack_dist_value"><t t-esc="pack.donation_pct"/>%</div>
+                            </div>
+                        </div>
+
+                        <!-- Donación por unidad -->
+                        <div class="pr_pack_donation">
+                            ❤️ <t t-esc="fmt(pack.donation_per_unit)"/> por pack → Fondo solidario
+                        </div>
+
+                        <!-- KPIs del pack -->
+                        <div class="pr_pack_stats">
+                            <div>
+                                <div class="pr_kpi_label">Vendidos</div>
+                                <div style="font-weight:800;color:#4f46e5"><t t-esc="pack.total_sold"/></div>
+                            </div>
+                            <div>
+                                <div class="pr_kpi_label">Ingresos</div>
+                                <div style="font-weight:800;color:#059669"><t t-esc="fmt(pack.total_revenue)"/></div>
+                            </div>
+                            <div>
+                                <div class="pr_kpi_label">Donado</div>
+                                <div style="font-weight:800;color:#dc2626"><t t-esc="fmt(pack.total_donations)"/></div>
+                            </div>
+                        </div>
+
+                        <!-- Sorteo -->
+                        <t t-if="pack.sorteo_ref">
+                            <div class="pr_pack_sorteo">🎰 <t t-esc="pack.sorteo_ref"/></div>
+                        </t>
+
+                    </div>
+                </t>
+            </div>
+        </t>
+
+        <!-- Info Ley Mecenazgo -->
+        <div class="pr_info_banner">
+            <span>❤️ El 2% de cada pack va íntegramente al fondo solidario — paga REDROYAL SL, no el COL ni el SUB</span>
+            <span>⚖️ Ley Mecenazgo 49/2002 · Deducción IS 35-40% → coste neto real ~1,2%</span>
+            <span>📤 5 transferencias SEPA mensuales (una por causa) · Día 6 del mes siguiente</span>
+        </div>
+
+    </t>
+
+</div>
+</t>
+</templates>

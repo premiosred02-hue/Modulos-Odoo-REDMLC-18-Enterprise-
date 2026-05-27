@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        ir.actions.client para el Dashboard principal de PromocionesRed.com.
+        El tag DEBE coincidir exactamente con:
+            registry.category("actions").add("promocionesred.DashboardApp", DashboardApp);
+    -->
+    <record id="action_promocionesred_dashboard" model="ir.actions.client">
+        <field name="name">PromocionesRed.com Dashboard</field>
+        <field name="tag">promocionesred.DashboardApp</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- Secuencia para códigos de actor RR-COL-YYYYMMDD-MAD-000001 -->
+    <record id="seq_pr_actor_actions" model="ir.sequence">
+        <field name="name">PremiosRed Actor Sequence</field>
+        <field name="code">pr.actor.sequence</field>
+        <field name="prefix"></field>
+        <field name="padding">6</field>
+        <field name="number_increment">1</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+    <!-- PACKS — Vistas completas con botones de integración Odoo               -->
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+    <record id="view_pr_pack_list" model="ir.ui.view">
+        <field name="name">pr.pack.list</field>
+        <field name="model">pr.pack</field>
+        <field name="arch" type="xml">
+            <list string="Packs de Producto" editable="bottom" decoration-muted="pack_status=='inactive'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="price" widget="monetary"/>
+                <field name="donation_pct" string="% Don."/>
+                <field name="pack_status" widget="badge"
+                       decoration-success="pack_status=='active'"
+                       decoration-info="pack_status=='future'"
+                       decoration-muted="pack_status=='inactive'"/>
+                <field name="campaign_year"/>
+                <field name="launch_date"/>
+                <field name="end_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pr_pack_form" model="ir.ui.view">
+        <field name="name">pr.pack.form</field>
+        <field name="model">pr.pack</field>
+        <field name="arch" type="xml">
+            <form string="Pack de Producto">
+                <header>
+                    <button name="action_create_odoo_product"
+                            string="🔗 Crear / Actualizar producto en Odoo"
+                            type="object" class="btn-secondary"
+                            invisible="not product_id"/>
+                    <button name="action_view_product"
+                            string="📦 Ver producto en Odoo"
+                            type="object"
+                            invisible="product_id"/>
+                    <field name="pack_status" widget="statusbar"
+                           statusbar_visible="future,active,inactive"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Nombre del pack"/>
+                        <h1><field name="name" placeholder="Ej. PTK Pack General"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identificación">
+                            <field name="code" placeholder="PTK"/>
+                            <field name="pack_status"/>
+                            <field name="campaign_year"/>
+                        </group>
+                        <group string="Precios y distribución">
+                            <field name="price" widget="monetary" placeholder="6.00"/>
+                            <field name="donation_pct" string="% Donación solidaria"/>
+                            <field name="donation_per_unit" widget="monetary" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Campaña y sorteo">
+                            <field name="launch_date"/>
+                            <field name="end_date"/>
+                            <field name="sorteo_ref" placeholder="Ref. sorteo ONCE, SELAE..."/>
+                        </group>
+                        <group string="Estadísticas (automático)">
+                            <field name="total_sold" readonly="1"/>
+                            <field name="total_revenue" widget="monetary" readonly="1"/>
+                            <field name="total_donations" widget="monetary" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Integración Odoo">
+                            <field name="product_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Descripción">
+                            <field name="description" placeholder="Descripción del pack para los colaboradores..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pr_pack" model="ir.actions.act_window">
+        <field name="name">Packs de Producto</field>
+        <field name="res_model">pr.pack</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_pr_pack_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear el primer pack de producto
+            </p>
+            <p>
+                Define los packs PTK con su precio, % de donación y campaña.
+                Usa "Crear producto en Odoo" para vincularlo al catálogo contable.
+            </p>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+    <!-- ACTORES — Vistas completas con 5 tabs y botón sincronizar partner      -->
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+    <record id="view_pr_actor_list" model="ir.ui.view">
+        <field name="name">pr.actor.list</field>
+        <field name="model">pr.actor</field>
+        <field name="arch" type="xml">
+            <list string="Actores PremiosRed"
+                  decoration-muted="status in ('BAJA','SUSPENDIDO')"
+                  decoration-success="status=='ACTIVO'"
+                  decoration-warning="status=='PENDIENTE'">
+                <field name="code" optional="show"/>
+                <field name="name"/>
+                <field name="actor_type" widget="badge"/>
+                <field name="status" widget="badge"
+                       decoration-success="status=='ACTIVO'"
+                       decoration-warning="status=='PENDIENTE'"
+                       decoration-danger="status in ('BAJA','SUSPENDIDO')"/>
+                <field name="email"/>
+                <field name="phone" optional="show"/>
+                <field name="municipio" optional="show"/>
+                <field name="kyb_status" widget="badge"
+                       decoration-success="kyb_status=='approved'"
+                       decoration-warning="kyb_status in ('pending','submitted')"
+                       decoration-danger="kyb_status=='rejected'"
+                       optional="show"/>
+                <field name="iban_verified" optional="show"/>
+                <field name="partner_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pr_actor_form" model="ir.ui.view">
+        <field name="name">pr.actor.form</field>
+        <field name="model">pr.actor</field>
+        <field name="arch" type="xml">
+            <form string="Actor PremiosRed">
+                <header>
+                    <button name="action_sync_partner"
+                            string="🔗 Crear contacto Odoo"
+                            type="object" class="btn-secondary"
+                            invisible="partner_id"/>
+                    <button name="action_sync_partner"
+                            string="🔄 Actualizar contacto Odoo"
+                            type="object"
+                            invisible="not partner_id"/>
+                    <button name="action_activar" string="Activar" type="object"
+                            class="btn-primary"
+                            invisible="status == 'ACTIVO'"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="PENDIENTE,ACTIVO,SUSPENDIDO,BAJA"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" icon="fa-users"
+                                name="action_activar"
+                                invisible="actor_type != 'COL'">
+                            <field name="subs_count" widget="statinfo" string="SUBs"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="actor_type" string="Tipo de actor"/>
+                        <h1>
+                            <field name="actor_type" options="{'horizontal': true}"/>
+                        </h1>
+                        <label for="name" string="Nombre / Razón Social"/>
+                        <h1><field name="name" placeholder="Nombre completo o razón social"/></h1>
+                        <div>
+                            <field name="code" readonly="1" class="oe_read_only"/>
+                            <span class="oe_read_only"> · </span>
+                            <field name="commission_label" readonly="1" class="oe_read_only"/>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <page string="Identificación" name="identificacion">
+                            <group>
+                                <group string="Datos personales / empresa">
+                                    <field name="legal_name" placeholder="Razón social legal (si difiere)"/>
+                                    <field name="tax_id" placeholder="B12345678 / 12345678A"/>
+                                    <field name="sector" invisible="actor_type != 'COL'"/>
+                                    <field name="fiscal_type"/>
+                                    <field name="fiscal_iae" invisible="fiscal_type == 'informal'" placeholder="Código IAE"/>
+                                    <field name="fiscal_nss" placeholder="Número Seguridad Social"/>
+                                </group>
+                                <group string="Jerarquía en la red">
+                                    <field name="parent_id"
+                                           domain="[('actor_type','=','COL')]"
+                                           invisible="actor_type != 'SUB'"
+                                           placeholder="COL al que pertenece este SUB"/>
+                                    <field name="captor_id"
+                                           domain="[('actor_type','in',['CCP','COM','ASE'])]"
+                                           invisible="actor_type not in ('COL','SUB')"
+                                           placeholder="Captador que trajo a este actor"/>
+                                    <field name="subs_count" readonly="1" invisible="actor_type != 'COL'"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Contacto" name="contacto">
+                            <group>
+                                <group string="Datos de contacto">
+                                    <field name="email" placeholder="contacto@empresa.com"/>
+                                    <field name="phone" placeholder="+34 600 000 000"/>
+                                </group>
+                                <group string="Dirección">
+                                    <field name="address" placeholder="Calle y número"/>
+                                    <field name="municipio" placeholder="Municipio"/>
+                                    <field name="city" placeholder="Ciudad"/>
+                                    <field name="provincia" placeholder="Provincia"/>
+                                    <field name="cp" placeholder="28001"/>
+                                    <field name="zone" placeholder="MAD"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="KYB / Bancario" name="kyb">
+                            <group>
+                                <group string="Estado KYB (Know Your Business)">
+                                    <field name="kyb_status" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="contrato_firmado"/>
+                                    <field name="contract_version" placeholder="COL-v2.0"/>
+                                </group>
+                                <group string="Cuenta bancaria">
+                                    <field name="banco_titular" placeholder="Nombre del titular"/>
+                                    <field name="banco_nombre" placeholder="Banco / Entidad"/>
+                                    <field name="banco_iban" placeholder="ES12 0000 0000 0000 0000 0000"/>
+                                    <field name="iban_verified"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="QR / Portal" name="qr" invisible="actor_type not in ('COL','SUB')">
+                            <group>
+                                <group string="Identificadores QR">
+                                    <field name="qr_code_id" placeholder="QR-020001"/>
+                                    <field name="col_code" placeholder="COL-001"/>
+                                    <field name="sub_code" placeholder="SUB-001" invisible="actor_type != 'SUB'"/>
+                                    <field name="sponsor_code" placeholder="SPP-01"/>
+                                    <field name="scan_count" readonly="1"/>
+                                </group>
+                                <group string="Portal QR">
+                                    <field name="portal_type"/>
+                                    <field name="custom_label" placeholder="Sorteo Navidad"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Financiero" name="financiero">
+                            <group>
+                                <group string="Comisiones y ventas">
+                                    <field name="commission_pct" string="% Comisión pasiva"/>
+                                    <field name="total_sales" widget="monetary" readonly="1"/>
+                                    <field name="total_earned" widget="monetary" readonly="1"/>
+                                    <field name="pending_payout" widget="monetary" readonly="1"/>
+                                </group>
+                                <group string="Integración Odoo">
+                                    <field name="partner_id" readonly="1"/>
+                                </group>
+                                <group string="Fechas">
+                                    <field name="activated_at" readonly="1"/>
+                                    <field name="valid_until"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pr_actor" model="ir.actions.act_window">
+        <field name="name">Actores / Red Comercial</field>
+        <field name="res_model">pr.actor</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_pr_actor_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Registrar el primer actor de la red
+            </p>
+            <p>
+                Da de alta COLs, SUBs, CCPs, COMs y ASEs.
+                Usa "Crear contacto Odoo" para vincularlo al módulo de pagos y SEPA.
+            </p>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+    <!-- LEADS — Vistas                                                         -->
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+    <record id="view_pr_lead_list" model="ir.ui.view">
+        <field name="name">pr.lead.list</field>
+        <field name="model">pr.lead</field>
+        <field name="arch" type="xml">
+            <list string="Pipeline de Leads"
+                  decoration-success="status=='ganado'"
+                  decoration-danger="status=='perdido'"
+                  decoration-warning="status=='contactado'">
+                <field name="name"/>
+                <field name="lead_type" widget="badge"/>
+                <field name="status" widget="badge"
+                       decoration-success="status=='ganado'"
+                       decoration-warning="status in ('nuevo','contactado')"
+                       decoration-danger="status=='perdido'"/>
+                <field name="observation" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pr_lead" model="ir.actions.act_window">
+        <field name="name">Pipeline de Leads</field>
+        <field name="res_model">pr.lead</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_pr_lead_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Registrar el primer lead
+            </p>
+            <p>Gestiona el pipeline de prospectos COL y clientes finales.</p>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+    <!-- COSTES OPERATIVOS — Vistas                                             -->
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+    <record id="view_pr_finance_config_list" model="ir.ui.view">
+        <field name="name">pr.finance.config.list</field>
+        <field name="model">pr.finance.config</field>
+        <field name="arch" type="xml">
+            <list string="Costes Operativos" editable="bottom"
+                  decoration-muted="estado=='baja'">
+                <field name="concepto"/>
+                <field name="categoria" widget="badge"/>
+                <field name="estado" widget="badge"
+                       decoration-success="estado=='activo'"
+                       decoration-muted="estado=='baja'"/>
+                <field name="coste_mes" widget="monetary"/>
+                <field name="coste_anual" widget="monetary"/>
+                <field name="es_variable"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pr_finance_config" model="ir.actions.act_window">
+        <field name="name">Costes Operativos</field>
+        <field name="res_model">pr.finance.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_pr_finance_config_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Añadir el primer coste operativo
+            </p>
+            <p>
+                Registra los costes fijos y variables del negocio para el
+                cálculo automático de proyecciones financieras.
+            </p>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+    <!-- PR.SALE — Registro de ventas (flujo principal contable)                -->
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+    <record id="view_pr_sale_list" model="ir.ui.view">
+        <field name="name">pr.sale.list</field>
+        <field name="model">pr.sale</field>
+        <field name="arch" type="xml">
+            <list string="Ventas de Packs"
+                  decoration-success="status=='paid'"
+                  decoration-info="status=='invoiced'"
+                  decoration-warning="status=='confirmed'"
+                  decoration-muted="status=='cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="pack_id"/>
+                <field name="qty"/>
+                <field name="col_id"/>
+                <field name="sub_id" optional="show"/>
+                <field name="status" widget="badge"
+                       decoration-success="status=='paid'"
+                       decoration-info="status=='invoiced'"
+                       decoration-warning="status in ('draft','confirmed')"
+                       decoration-muted="status=='cancelled'"/>
+                <field name="amount_total" widget="monetary" sum="Total"/>
+                <field name="invoice_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pr_sale_form" model="ir.ui.view">
+        <field name="name">pr.sale.form</field>
+        <field name="model">pr.sale</field>
+        <field name="arch" type="xml">
+            <form string="Registro de Venta PTK">
+                <header>
+                    <button name="action_confirm" string="✅ Confirmar y Facturar"
+                            type="object" class="btn-primary"
+                            invisible="status != 'draft'"
+                            confirm="¿Confirmar la venta y generar la factura en Odoo?"/>
+                    <button name="action_view_invoice" string="📄 Ver Factura"
+                            type="object"
+                            invisible="not invoice_id"/>
+                    <button name="action_view_commissions" string="💶 Ver Comisiones"
+                            type="object"
+                            invisible="commission_count == 0"/>
+                    <button name="action_cancel" string="Cancelar"
+                            type="object"
+                            invisible="status in ('cancelled','paid')"
+                            confirm="¿Cancelar esta venta?"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="draft,confirmed,invoiced,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-file-text-o"
+                                name="action_view_invoice" type="object"
+                                invisible="not invoice_id">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Factura</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-euro"
+                                name="action_view_commissions" type="object"
+                                invisible="commission_count == 0">
+                            <field name="commission_count" widget="statinfo" string="Comisiones"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-ticket"
+                                invisible="cupon_count == 0">
+                            <field name="cupon_count" widget="statinfo" string="Cupones"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Pack vendido">
+                            <field name="pack_id" domain="[('pack_status','=','active')]"/>
+                            <field name="qty"/>
+                            <field name="price_unit" widget="monetary" readonly="1"/>
+                            <field name="amount_total" widget="monetary" readonly="1"/>
+                            <field name="channel"/>
+                            <field name="date"/>
+                        </group>
+                        <group string="Red de actores">
+                            <field name="col_id"
+                                   domain="[('actor_type','=','COL'),('status','=','ACTIVO')]"/>
+                            <field name="sub_id"
+                                   domain="[('actor_type','=','SUB'),('status','=','ACTIVO')]"
+                                   invisible="channel != 'asistida'"/>
+                            <field name="ccp_id"
+                                   domain="[('actor_type','in',['CCP','COM','ASE'])]"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Distribución económica" name="distribucion">
+                            <group>
+                                <group string="Comisiones de actores">
+                                    <field name="commission_col" widget="monetary" readonly="1"/>
+                                    <field name="commission_sub" widget="monetary" readonly="1"
+                                           invisible="not sub_id"/>
+                                    <field name="commission_ccp" widget="monetary" readonly="1"
+                                           invisible="not ccp_id"/>
+                                </group>
+                                <group string="Otras partidas">
+                                    <field name="donation_amount" widget="monetary" readonly="1"/>
+                                    <field name="amount_redroyal" widget="monetary" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Cliente final" name="cliente">
+                            <group>
+                                <group>
+                                    <field name="customer_name" placeholder="Nombre del cliente"/>
+                                    <field name="customer_email" placeholder="email@ejemplo.com"/>
+                                    <field name="customer_phone" placeholder="+34 600 000 000"/>
+                                    <field name="customer_nif" placeholder="12345678A"/>
+                                </group>
+                                <group>
+                                    <field name="partner_id"
+                                           placeholder="Buscar contacto existente en Odoo..."/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Cupones generados" name="cupones">
+                            <field name="cupon_ids" readonly="1">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="status"/>
+                                    <field name="create_date"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Comisiones" name="comisiones">
+                            <field name="commission_ids" readonly="1">
+                                <list>
+                                    <field name="actor_id"/>
+                                    <field name="commission_type"/>
+                                    <field name="amount" widget="monetary"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Notas" name="notas">
+                            <field name="notes" placeholder="Notas internas sobre esta venta..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pr_sale" model="ir.actions.act_window">
+        <field name="name">Registro de Ventas</field>
+        <field name="res_model">pr.sale</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_pr_sale_list"/>
+        <field name="context">{"default_channel": "presencial"}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Registrar la primera venta de pack
+            </p>
+            <p>
+                Cada venta genera automáticamente una <b>factura de cliente</b>
+                en contabilidad y calcula las <b>comisiones</b> para cada actor.
+            </p>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+    <!-- PR.COMMISSION — Comisiones de actores                                  -->
+    <!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+    <record id="view_pr_commission_list" model="ir.ui.view">
+        <field name="name">pr.commission.list</field>
+        <field name="model">pr.commission</field>
+        <field name="arch" type="xml">
+            <list string="Comisiones"
+                  decoration-warning="status=='pending'"
+                  decoration-success="status=='paid'"
+                  decoration-info="status=='approved'">
+                <field name="date"/>
+                <field name="actor_id"/>
+                <field name="commission_type"/>
+                <field name="amount" widget="monetary" sum="Total"/>
+                <field name="status" widget="badge"
+                       decoration-warning="status=='pending'"
+                       decoration-success="status=='paid'"
+                       decoration-info="status=='approved'"
+                       decoration-muted="status=='cancelled'"/>
+                <field name="sale_id" optional="show"/>
+                <field name="bill_id" optional="show"/>
+                <field name="payment_date" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_pr_commission" model="ir.actions.act_window">
+        <field name="name">Comisiones de Actores</field>
+        <field name="res_model">pr.commission</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_pr_commission_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Sin comisiones aún
+            </p>
+            <p>
+                Las comisiones se generan al confirmar una venta.
+                Apruébalas aquí y genera las <b>facturas de proveedor</b>
+                para pago SEPA a cada actor.
+            </p>
+        </field>
+    </record>
+
+</odoo>

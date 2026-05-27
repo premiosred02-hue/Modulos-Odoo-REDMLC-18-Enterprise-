@@ -49,3 +49,9 @@ DASHBOARD-ADMIN-PREMIOSRED/qrpromo*.zip
 
 # Odoo compiled assets
 **/static/description/icon.png.bak
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+static/description/icon.png.bak

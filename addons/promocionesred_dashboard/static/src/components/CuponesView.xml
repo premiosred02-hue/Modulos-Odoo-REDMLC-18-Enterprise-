@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<!-- PREMIOSRED - CuponesView v6.0 (Odoo Owl) - Zero-Mock - UTF-8 ASCII-safe -->
+
+<t t-name="promocionesred_dashboard.CuponesView">
+  <div class="pr_cupones_root">
+
+    <!-- HEADER -->
+    <div class="pr_section_header">
+      <div>
+        <h2>Cupones</h2>
+        <p class="pr_section_subtitle">
+          Banco de codigos por patrocinador · Trazabilidad cliente · Usados vs pendientes
+        </p>
+      </div>
+      <div class="pr_header_actions">
+        <div class="pr_search_wrap">
+          <i class="fa fa-search pr_search_icon"/>
+          <input type="text" class="pr_search_input"
+                 placeholder="Buscar cliente, email, codigo, orden..."
+                 t-model="state.searchQuery" id="cupon_search"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="pr_kpi_grid">
+      <div class="pr_kpi_card">
+        <div class="pr_kpi_label">Total codigos</div>
+        <div class="pr_kpi_value" t-esc="kpis.totalCodigos"/>
+      </div>
+      <div class="pr_kpi_card pr_kpi_green">
+        <div class="pr_kpi_label">Usados</div>
+        <div class="pr_kpi_value pr_value_green" t-esc="kpis.totalUsados"/>
+      </div>
+      <div class="pr_kpi_card pr_kpi_amber">
+        <div class="pr_kpi_label">Pendientes</div>
+        <div class="pr_kpi_value pr_value_amber" t-esc="kpis.totalPendientes"/>
+      </div>
+      <div class="pr_kpi_card pr_kpi_indigo">
+        <div class="pr_kpi_label">Tasa de uso</div>
+        <div class="pr_kpi_value pr_value_indigo" t-esc="kpis.tasaUso + '%'"/>
+      </div>
+      <div class="pr_kpi_card">
+        <div class="pr_kpi_label">Clientes activos</div>
+        <div class="pr_kpi_value" t-esc="state.clientes.length"/>
+      </div>
+      <div class="pr_kpi_card">
+        <div class="pr_kpi_label">Patrocinadores</div>
+        <div class="pr_kpi_value" t-esc="state.patrocinadores.length"/>
+      </div>
+    </div>
+
+    <!-- LOADING / ERROR -->
+    <t t-if="state.loading">
+      <div class="pr_empty_state">
+        <i class="fa fa-spinner fa-spin fa-2x"/>
+        <div class="pr_empty_title" style="margin-top:1rem">Cargando cupones...</div>
+      </div>
+    </t>
+
+    <t t-if="!state.loading and state.error">
+      <div class="pr_empty_state">
+        <div class="pr_empty_icon"><i class="fa fa-exclamation-triangle fa-3x" style="color:#dc2626"/></div>
+        <div class="pr_empty_title" t-esc="state.error"/>
+      </div>
+    </t>
+
+    <t t-if="!state.loading and !state.error">
+
+      <!-- TABS -->
+      <div class="pr_tabs_bar">
+        <button class="pr_tab_btn" id="cupon_tab_banco"
+                t-att-class="state.activeTab === 'banco' ? 'pr_tab_btn pr_tab_active' : 'pr_tab_btn'"
+                t-on-click="() =&gt; this.setTab('banco')">
+          <i class="fa fa-cubes"/> Banco de Codigos por Patrocinador
+        </button>
+        <button class="pr_tab_btn" id="cupon_tab_clientes"
+                t-att-class="state.activeTab === 'clientes' ? 'pr_tab_btn pr_tab_active' : 'pr_tab_btn'"
+                t-on-click="() =&gt; this.setTab('clientes')">
+          <i class="fa fa-users"/> Cupones por Cliente
+        </button>
+        <button class="pr_tab_btn" id="cupon_tab_pdv"
+                t-att-class="state.activeTab === 'pdv' ? 'pr_tab_btn pr_tab_active' : 'pr_tab_btn'"
+                t-on-click="() =&gt; this.setTab('pdv')">
+          <i class="fa fa-map-marker"/> Seguimiento PDV
+        </button>
+      </div>
+
+      <!-- TAB 1: BANCO DE CODIGOS POR PATROCINADOR -->
+      <t t-if="state.activeTab === 'banco'">
+        <t t-if="state.patrocinadores.length > 0">
+          <div class="pr_card pr_card_no_pad">
+            <div class="pr_table_info_bar">
+              Cada pack PTK incluye 1 codigo de cada patrocinador.
+              Los codigos pueden cargarse manualmente (CSV/lista) o generarse automaticamente con prefijo del patrocinador.
+            </div>
+            <div class="pr_table_responsive">
+              <table class="pr_table">
+                <thead>
+                  <tr>
+                    <th>N</th>
+                    <th>Patrocinador</th>
+                    <th>Prefijo</th>
+                    <th>Cargados</th>
+                    <th>Usados</th>
+                    <th>Pendientes</th>
+                    <th>Tasa uso</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <t t-foreach="state.patrocinadores" t-as="pat" t-key="pat.num">
+                    <t t-set="pat_pend" t-value="pat.cargados - pat.usados"/>
+                    <t t-set="pat_tasa" t-value="pat.cargados ? Math.round((pat.usados / pat.cargados) * 100) : 0"/>
+                    <tr>
+                      <td class="pr_text_center pr_muted" t-esc="pat.num"/>
+                      <td>
+                        <div class="pr_pat_name" t-esc="pat.obj"/>
+                        <div class="pr_pat_cat" t-esc="pat.cat"/>
+                      </td>
+                      <td><code class="pr_mono" t-esc="pat.cod_prefix + '-XXXXXX'"/></td>
+                      <td class="pr_text_center" style="font-weight:700" t-esc="pat.cargados"/>
+                      <td class="pr_text_center pr_value_green" t-esc="pat.usados"/>
+                      <td class="pr_text_center pr_value_amber" t-esc="pat_pend"/>
+                      <td>
+                        <div class="pr_progress_wrap">
+                          <div class="pr_progress_bar">
+                            <div class="pr_progress_fill"
+                                 t-att-style="'width:' + pat_tasa + '%;background:' + tasaColor(pat_tasa)"/>
+                          </div>
+                          <span class="pr_progress_label"
+                                t-att-style="'color:' + tasaColor(pat_tasa)"
+                                t-esc="pat_tasa + '%'"/>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="pr_action_btns">
+                          <button class="pr_btn_primary pr_btn_sm"
+                                  t-att-id="'cupon_upload_' + pat.num"
+                                  t-on-click="() =&gt; this.openUploadModal(pat.num)">
+                            <i class="fa fa-upload"/> Cargar
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </t>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </t>
+        <t t-if="state.patrocinadores.length === 0">
+          <div class="pr_empty_state">
+            <div class="pr_empty_icon"><i class="fa fa-cubes fa-3x"/></div>
+            <div class="pr_empty_title">Sin packs registrados</div>
+            <div class="pr_empty_sub">
+              Crea packs de producto desde
+              <b>PromocionesRed > Configuracion > Packs de Producto</b>.
+            </div>
+          </div>
+        </t>
+      </t>
+
+      <!-- TAB 2: CUPONES POR CLIENTE -->
+      <t t-if="state.activeTab === 'clientes'">
+        <div class="pr_clientes_section">
+          <div class="pr_filters_row">
+            <input type="text" class="pr_search_input"
+                   placeholder="Buscar por nombre, email u orden..."
+                   t-model="state.searchCli" id="cupon_search_cli"/>
+          </div>
+
+          <t t-if="filteredClientes.length > 0">
+            <div class="pr_clientes_list">
+              <t t-foreach="filteredClientes" t-as="cliente" t-key="cliente.id">
+                <div class="pr_cliente_card">
+                  <div class="pr_cliente_header"
+                       t-on-click="() =&gt; this.toggleCliente(cliente.id)"
+                       t-att-id="'cliente_hdr_' + cliente.id">
+                    <div class="pr_cliente_info">
+                      <div class="pr_cliente_name" t-esc="cliente.user_name"/>
+                      <div class="pr_cliente_meta">
+                        <span t-esc="cliente.user_email"/>
+                        <span class="pr_dot">·</span>
+                        <span t-esc="'Orden: ' + cliente.orden"/>
+                      </div>
+                    </div>
+                    <div class="pr_cliente_stats">
+                      <span class="pr_badge pr_badge_green"
+                            t-esc="cliente.cupones.filter(c =&gt; c.usado).length + ' usados'"/>
+                      <span class="pr_badge"
+                            t-esc="cliente.cupones.filter(c =&gt; !c.usado).length + ' pendientes'"/>
+                      <span class="pr_badge pr_badge_indigo"
+                            t-esc="cliente.pack"/>
+                      <i t-att-class="state.clienteExpanded === cliente.id ? 'fa fa-chevron-up' : 'fa fa-chevron-down'"/>
+                    </div>
+                  </div>
+
+                  <t t-if="state.clienteExpanded === cliente.id">
+                    <div class="pr_cliente_body">
+                      <div class="pr_cupones_grid">
+                        <t t-foreach="cliente.cupones || []" t-as="cup" t-key="cup_index">
+                          <div t-att-class="cup.usado ? 'pr_cupon_chip pr_cupon_used' : 'pr_cupon_chip pr_cupon_pending'">
+                            <div class="pr_cupon_chip_code" t-esc="cup.codigo"/>
+                            <div class="pr_cupon_chip_pat" t-esc="cup.pat_nombre"/>
+                            <t t-if="cup.usado">
+                              <div class="pr_cupon_chip_date" t-esc="'Usado: ' + (cup.fecha_uso or '-')"/>
+                            </t>
+                            <t t-else="">
+                              <div class="pr_cupon_chip_date">Pendiente</div>
+                            </t>
+                          </div>
+                        </t>
+                      </div>
+                      <div class="pr_hash_row">
+                        <span class="pr_hash_label">Hash DGOJ:</span>
+                        <span class="pr_hash_value" t-esc="cliente.own_hash or '-'"/>
+                      </div>
+                    </div>
+                  </t>
+
+                </div>
+              </t>
+            </div>
+          </t>
+
+          <t t-if="filteredClientes.length === 0">
+            <div class="pr_empty_state">
+              <div class="pr_empty_icon"><i class="fa fa-ticket fa-3x"/></div>
+              <div class="pr_empty_title">Sin cupones</div>
+              <div class="pr_empty_sub">No hay cupones que coincidan con la busqueda.</div>
+            </div>
+          </t>
+        </div>
+      </t>
+
+      <!-- TAB 3: SEGUIMIENTO PDV -->
+      <t t-if="state.activeTab === 'pdv'">
+        <div class="pr_pdv_root">
+
+          <!-- KPIs PDV -->
+          <div class="pr_kpi_grid" style="margin-bottom:1.5rem">
+            <div class="pr_kpi_card">
+              <div class="pr_kpi_label">Puntos de Venta</div>
+              <div class="pr_kpi_value" t-esc="pdvKPIs.totalCarteles"/>
+            </div>
+            <div class="pr_kpi_card pr_kpi_green">
+              <div class="pr_kpi_label">Activos</div>
+              <div class="pr_kpi_value pr_value_green" t-esc="pdvKPIs.cartelesActivos"/>
+            </div>
+            <div class="pr_kpi_card pr_kpi_indigo">
+              <div class="pr_kpi_label">Escaneos totales</div>
+              <div class="pr_kpi_value pr_value_indigo" t-esc="fmt(pdvKPIs.totalUsados)"/>
+            </div>
+            <div class="pr_kpi_card">
+              <div class="pr_kpi_label">Mejor PDV</div>
+              <div class="pr_kpi_value" style="font-size:0.9rem"
+                   t-esc="pdvKPIs.mejorCartel ? pdvKPIs.mejorCartel.tienda : '-'"/>
+            </div>
+          </div>
+
+          <!-- Filtros -->
+          <div class="pr_filters_row" style="margin-bottom:1rem">
+            <input type="text" class="pr_search_input"
+                   placeholder="Buscar por nombre o zona..."
+                   t-model="state.pdvSearch" id="pdv_search_input"/>
+          </div>
+
+          <!-- Tabla PDV -->
+          <t t-if="filteredCarteles.length > 0">
+            <div class="pr_card pr_card_no_pad">
+              <div class="pr_table_responsive">
+                <table class="pr_table">
+                  <thead>
+                    <tr>
+                      <th>COL / Punto de Venta</th>
+                      <th>Zona</th>
+                      <th>Codigo QR</th>
+                      <th>Estado</th>
+                      <th>Escaneos</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <t t-foreach="filteredCarteles" t-as="cartel" t-key="cartel.id">
+                      <tr>
+                        <td>
+                          <div style="font-weight:600" t-esc="cartel.tienda"/>
+                        </td>
+                        <td class="pr_muted" t-esc="cartel.zona"/>
+                        <td>
+                          <code class="pr_mono" t-esc="cartel.codigo"/>
+                        </td>
+                        <td>
+                          <span t-if="cartel.activo"
+                                class="pr_badge"
+                                style="background:rgba(5,150,105,0.1);color:#059669">
+                            Activo
+                          </span>
+                          <span t-else=""
+                                class="pr_badge"
+                                style="background:rgba(220,38,38,0.1);color:#dc2626">
+                            Baja
+                          </span>
+                        </td>
+                        <td class="pr_text_center">
+                          <span style="font-weight:700;color:#4f46e5" t-esc="fmt(cartel.usados)"/>
+                        </td>
+                      </tr>
+                    </t>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </t>
+
+          <!-- Estado vacio -->
+          <t t-if="filteredCarteles.length === 0">
+            <div class="pr_empty_state">
+              <div class="pr_empty_icon"><i class="fa fa-map-marker fa-3x"/></div>
+              <div class="pr_empty_title">Sin puntos de venta activos</div>
+              <div class="pr_empty_sub">
+                Registra colaboradores COL desde
+                <b>PromocionesRed > Configuracion > Actores</b>
+                para ver su seguimiento aqui.
+              </div>
+            </div>
+          </t>
+
+        </div>
+      </t><!-- /pdv -->
+
+    </t><!-- /!loading and !error -->
+
+    <!-- MODAL CSV -->
+    <t t-if="state.uploadModal !== null">
+      <div class="pr_modal_backdrop" t-on-click="closeUploadModal">
+        <div class="pr_modal_box" t-on-click.stop="">
+
+          <t t-set="pat_modal" t-value="state.patrocinadores.find(p =&gt; p.num === state.uploadModal)"/>
+
+          <div class="pr_modal_header">
+            <h3 class="pr_modal_title">
+              Cargar codigos -
+              <t t-esc="pat_modal and pat_modal.obj"/>
+            </h3>
+            <button class="pr_modal_close" t-on-click="closeUploadModal" id="cupon_modal_close">x</button>
+          </div>
+
+          <div class="pr_modal_hint">
+            Pega los codigos del patrocinador, uno por linea.
+            Prefijo esperado: <code t-esc="pat_modal and pat_modal.cod_prefix + '-XXXXXX'"/>
+          </div>
+
+          <textarea class="pr_modal_textarea"
+                    rows="8"
+                    t-model="state.uploadText"
+                    t-att-placeholder="pat_modal ? pat_modal.cod_prefix + '-ABC123\n' + pat_modal.cod_prefix + '-DEF456' : ''"
+                    id="cupon_modal_textarea"/>
+
+          <div class="pr_modal_count">
+            <t t-esc="state.uploadText.split('\n').filter(l =&gt; l.trim()).length"/> codigos detectados
+          </div>
+
+          <div class="pr_modal_footer">
+            <button class="pr_btn_secondary pr_btn_flex1"
+                    id="cupon_modal_cancel"
+                    t-on-click="closeUploadModal">Cancelar</button>
+            <button class="pr_btn_primary pr_btn_flex2"
+                    id="cupon_modal_confirm"
+                    t-att-disabled="!state.uploadText.trim()"
+                    t-on-click="() =&gt; this.uploadCodes(state.uploadModal)">
+              Cargar codigos
+            </button>
+          </div>
+        </div>
+      </div>
+    </t>
+
+  </div>
+</t>
+
+</templates>
