@@ -1,0 +1,242 @@
+.template-a4-v2,
+.template-a4-v1 {
+    --primary-orange: #f37021;
+    --dark-blue: #232f3e;
+    --solidarity-purple: #9c27b0;
+    --legal-gray: #333;
+    --border-color: #ddd;
+
+    width: 210mm;
+    height: 297mm;
+    padding: 8mm;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background-color: white;
+    color: #333;
+    font-family: 'Inter', sans-serif;
+    box-sizing: border-box;
+}
+
+.template-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0 10px 0;
+    margin-bottom: 5px;
+}
+
+.template-brand {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--primary-orange);
+}
+
+.template-brand span {
+    color: #333;
+}
+
+.amazon-header-logo {
+    height: 35px;
+}
+
+.subtitle-top {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 900;
+    color: #333;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.promo-title-main {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: #333;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.highlight-bar {
+    background-color: #333;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    font-size: 19px;
+    font-weight: 900;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.support-section {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.charity-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.charity-box {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+}
+
+.charity-icon {
+    font-size: 20px;
+    min-width: 24px;
+    display: flex;
+    justify-content: center;
+}
+
+.charity-box-text {
+    font-size: 7px;
+    line-height: 1.1;
+    font-weight: 700;
+}
+
+.charity-box-text span {
+    display: block;
+    color: #cc0000;
+    font-size: 7.5px;
+    margin-bottom: 1px;
+}
+
+.packs-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    overflow: hidden;
+}
+
+.improved-pack-card {
+    border: 2px solid;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    cursor: grab;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.pack-top-label {
+    color: white;
+    text-align: center;
+    padding: 3px;
+    font-size: 15px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.pack-main-content {
+    display: flex;
+    padding: 4px 10px;
+    background: white;
+    align-items: center;
+}
+
+.pack-logo-container {
+    width: 65px;
+    height: 65px;
+    border: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    margin-right: 12px;
+}
+
+.pack-details li {
+    font-size: 9.5px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    line-height: 1.1;
+    color: #000;
+}
+
+.pack-price-tag {
+    width: 85px;
+}
+
+.price-small-label {
+    background: #333;
+    color: white;
+    font-size: 8px;
+    padding: 0 4px;
+    font-weight: 900;
+    border-radius: 1px;
+}
+
+.price-amount {
+    font-size: 42px;
+    font-weight: 900;
+}
+
+.pack-footer-bar {
+    color: white;
+    text-align: center;
+    padding: 2px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.bottom-section {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 36% 28% 36%;
+    gap: 15px;
+    align-items: flex-end;
+}
+
+.legal-box {
+    font-size: 7.2px;
+    line-height: 1.25;
+    font-weight: 700;
+    text-align: justify;
+    color: #333;
+}
+
+.call-to-action {
+    color: var(--primary-orange);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.cta-text {
+    font-size: 13px;
+    font-weight: 900;
+    text-align: center;
+    line-height: 1;
+}
+
+.qr-secure-box {
+    border: 5px solid #ffeb3b;
+    padding: 8px;
+    text-align: center;
+    position: relative;
+    background: white;
+}
+
+.qr-header-label,
+.qr-footer-label {
+    background: #ffeb3b;
+    color: #333;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 4px;
+}

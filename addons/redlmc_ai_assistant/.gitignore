@@ -1,0 +1,33 @@
+# ─── Secrets y credenciales — NUNCA en Git ───────────────────────────
+secrets/
+*.json
+*.pem
+*.key
+.env
+.env.*
+odoo.conf.prod
+config.prod.ini
+
+# ─── Caché de Python ─────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ─── Logs y dumps ────────────────────────────────────────────────────
+*.log
+*.dump
+*.sql
+*.sql.gz
+
+# ─── IDE ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ─── OS ──────────────────────────────────────────────────────────────
+.DS_Store
+desktop.ini
+Thumbs.db

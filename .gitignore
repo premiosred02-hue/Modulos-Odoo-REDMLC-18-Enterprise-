@@ -1,0 +1,51 @@
+﻿# Node modules
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+build/
+**/.next/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temp
+*.tmp
+*.temp
+
+# Zip files en dashboard (ya versionados como releases)
+DASHBOARD-ADMIN-PREMIOSRED/*.zip
+DASHBOARD-ADMIN-PREMIOSRED/v1.zip
+DASHBOARD-ADMIN-PREMIOSRED/v2.zip
+DASHBOARD-ADMIN-PREMIOSRED/qrpromo*.zip
+
+# Firebase cache
+**/.firebase/
+
+# Odoo compiled assets
+**/static/description/icon.png.bak

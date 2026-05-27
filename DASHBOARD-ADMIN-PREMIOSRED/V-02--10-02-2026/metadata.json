@@ -1,0 +1,5 @@
+{
+  "name": "QRPromo - Instant Coupon Portal",
+  "description": "A high-performance React application for scanning QR codes, purchasing promotional packs, and managing secure digital coupons with Supabase integration.",
+  "requestFramePermissions": []
+}

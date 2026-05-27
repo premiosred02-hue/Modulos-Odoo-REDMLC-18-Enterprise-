@@ -1,0 +1,96 @@
+version: '3.8'
+
+services:
+  # ─── 1. Portal FrontEnd (React + NGINX) ──────────────────────────────────
+  premiosred-portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: premiosred_react_portal
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - portal-db
+      - edge-sync
+    networks:
+      - premiosred_network
+
+  # ─── 2. Edge DB — Postgres local (respaldo cuando Supabase cae) ───────────
+  portal-db:
+    image: postgres:15-alpine
+    container_name: premiosred_portal_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin_portal_2026
+      POSTGRES_DB: premiosred_edge_db
+    ports:
+      - "5433:5432"     # Acceso externo para diagnóstico
+    volumes:
+      - portal_db_data:/var/lib/postgresql/data
+    networks:
+      - premiosred_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d premiosred_edge_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── 3. Edge Sync API — puente DB local → Odoo ────────────────────────────
+  # Corre en el mismo entorno Docker, siempre disponible aunque Supabase caiga
+  # Reintentos automáticos cada 5 minutos → Odoo Enterprise :8002
+  edge-sync:
+    image: node:20-alpine
+    container_name: premiosred_edge_sync
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm install --silent && node edge-sync-server.js"
+    volumes:
+      - ./scripts/edge-sync-server.js:/app/edge-sync-server.js:ro
+      - edge_sync_modules:/app/node_modules
+    environment:
+      EDGE_DB_HOST: premiosred_portal_db
+      EDGE_DB_NAME: premiosred_edge_db
+      EDGE_DB_USER: admin
+      EDGE_DB_PASS: admin_portal_2026
+      EDGE_PORT: "3001"
+      # URL interna Docker: odoo_18_enterprise_test usa el puerto 8069 internamente
+      ODOO_WEBHOOK: "http://odoo_18_enterprise_test:8069/api/premiosred/sync"
+      ODOO_SECRET: "premiosred_supabase_sync_2026_secret"
+    depends_on:
+      portal-db:
+        condition: service_healthy
+    networks:
+      - premiosred_network
+      - odoo_net   # Necesario para llegar al contenedor Odoo
+
+# ─── Volúmenes ────────────────────────────────────────────────────────────
+volumes:
+  portal_db_data:
+    name: premiosred_portal_db_data
+  edge_sync_modules:
+    driver: local
+
+# ─── Redes ────────────────────────────────────────────────────────────────
+networks:
+  premiosred_network:
+    name: premiosred_global_net
+    driver: bridge
+
+  # Red externa de Odoo — para que edge-sync alcance el contenedor Odoo
+  odoo_net:
+    external: true
+    name: odoo18enterprisetest_default   # Red del contenedor odoo_18_enterprise_test
+
+# ══════════════════════════════════════════════════════════════════════════
+# ARQUITECTURA DE RESILIENCIA v2.0
+#
+# CAPA 0: IndexedDB (navegador) — 100% offline, sin red
+# CAPA 1: Supabase Cloud — primario, webhook → Odoo automático
+# CAPA 2: premiosred_edge_db — DB local Docker, siempre disponible
+#         edge-sync cron cada 5 min → Odoo
+# CAPA 3: Odoo 18 Enterprise :8002 — pr.sync.queue cron cada 10 min
+#
+# GARANTÍA: ni una sola venta se pierde
+# ══════════════════════════════════════════════════════════════════════════

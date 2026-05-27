@@ -1,0 +1,207 @@
+
+:root {
+    --primary: #f37021;
+    --secondary: #232f3e;
+    --bg-editor: #f8f9fa;
+    --bg-canvas: #e9ecef;
+    --sidebar-width: 350px;
+    --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+}
+
+.canva-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 100px); /* Adjust for AdminPage header */
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    background: var(--bg-canvas);
+}
+
+.canva-header {
+    height: 60px;
+    width: 100%;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    z-index: 10;
+    border-bottom: 1px solid #e1e4e8;
+    flex-shrink: 0;
+}
+
+.canva-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+.canva-sidebar {
+    width: var(--sidebar-width);
+    background-color: white;
+    border-right: 1px solid #dee2e6;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+    transition: transform 0.3s ease, width 0.3s ease;
+    height: 100%;
+}
+
+.canva-sidebar.collapsed {
+    transform: translateX(-100%);
+    width: 0;
+    overflow: hidden;
+    border: none;
+}
+
+.sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.sidebar-section {
+    margin-bottom: 25px;
+}
+
+.sidebar-section h3 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6c757d;
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.input-group {
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #495057;
+}
+
+.input-group input,
+.input-group textarea,
+.input-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.85rem;
+}
+
+.canvas-viewport {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #1e1e1e;
+    position: relative;
+    user-select: none;
+}
+
+.design-canvas {
+    background: white;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    position: relative;
+    transform-origin: center center;
+}
+
+.toolbar-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-tool {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1px solid #e1e4e8;
+    background: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #495057;
+}
+
+.btn-tool.primary {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.header-zoom-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8f9fa;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+}
+
+.zoom-label {
+    font-size: 11px;
+    font-weight: 800;
+    min-width: 40px;
+    text-align: center;
+}
+
+.sidebar-toggle {
+    position: absolute;
+    left: var(--sidebar-width);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 60px;
+    background: white;
+    border: 1px solid #dee2e6;
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+    cursor: pointer;
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #adb5bd;
+}
+
+.sidebar-toggle.collapsed {
+    left: 0;
+}
+
+.security-border-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 10;
+    border: 30px solid transparent;
+    border-image-source: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h100v100H0z' fill='none'/%3E%3Cpath d='M0 10l100 80M0 20l100 70M0 30l100 60M0 40l100 50M0 50l100 40M0 60l100 30M0 70l100 20M0 80l100 10' stroke='%23f37021' stroke-width='0.5' opacity='0.3'/%3E%3Ctext y='15' font-size='4' font-family='monospace' fill='%23232f3e' opacity='0.4'%3EPREMIOSRED ORIGINAL SECURE DOCUMENT NO-COPY%3C/text%3E%3Ctext y='35' font-size='4' font-family='monospace' fill='%23232f3e' opacity='0.4'%3EVALIDO SOLO REDGLOBAL SL %26%26 %23001%3C/text%3E%3Ccircle cx='50' cy='50' r='5' fill='none' stroke='%23f37021' stroke-width='0.2'/%3E%3C/svg%3E");
+    border-image-slice: 30;
+    border-image-repeat: repeat;
+}
+
+.pack-editor-item {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 15px;
+}

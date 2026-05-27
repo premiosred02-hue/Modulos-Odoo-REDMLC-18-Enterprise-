@@ -1,0 +1,101 @@
+{
+    "active_format": "a4_v2",
+    "formats": {
+        "a4_v2": {
+            "name": "A4 Vertical V2",
+            "width": "210mm",
+            "height": "297mm",
+            "layout": "vertical-stack"
+        },
+        "a4_v1": {
+            "name": "A4 Vertical V1",
+            "width": "210mm",
+            "height": "297mm",
+            "layout": "compact-grid"
+        },
+        "square_50": {
+            "name": "50x50 CM Square",
+            "width": "500mm",
+            "height": "500mm",
+            "layout": "grid-2x2"
+        },
+        "banner_150_50": {
+            "name": "150x50 CM Banner",
+            "width": "1500mm",
+            "height": "500mm",
+            "layout": "horizontal-banner"
+        },
+        "poster_70_100": {
+            "name": "70x100 CM Poster",
+            "width": "700mm",
+            "height": "1000mm",
+            "layout": "large-format"
+        }
+    },
+    "content": {
+        "brand": "PremiosRed.com",
+        "promo_title": "GRAN PROMOCIÓN DE PREMIOS EXCLUSIVOS",
+        "promo_subtitle": "Y PARTICIPA EN EL SORTEO DE 20.000 €",
+        "solidarity_text": "\"Producto Solidario: Donamos 0,10€ por ticket a la lucha contra el Cáncer\"",
+        "qr_url": "https://premiosred.com",
+        "legal_text": "Promoción de combinación aleatoria con fines publicitarios, excluida del ámbito del juego conforme a la Ley 13/2011. El importe satisfecho corresponde exclusivamente a la adquisición de un cupón de ahorro, IVA incluido, que incorpora beneficios económicos reales (ahorro en combustible y 2 noches de hotel para 2 personas en régimen de solo alojamiento), conforme a las condiciones de cada pack. El pago se realiza exclusivamente mediante medios electrónicos, a través de pasarelas de pago autorizadas (Redsys y/o Stripe), no admitiéndose pagos en efectivo. La participación en el sorteo es gratuita y accesoria, otorgada como incentivo promocional vinculado a la compra del pack seleccionado, no constituyendo el objeto principal de la transacción. Sorteo ante notario el 22/12/2026 a las 12:00 h. Bases legales en www.premiosred.com y accesibles mediante el código QR. Prohibida la venta y participación a menores de 18 años. Logos y marcas con finalidad meramente ilustrativa, sin patrocinio directo individual salvo indicación expresa. Organiza REDGLOBAL S.L.",
+        "packs": [
+            {
+                "id": "tech",
+                "name": "PACK TECNOLOGÍA",
+                "subtitle": "Y LO QUE TE AHORRAS SI LO COMPRAS",
+                "price": "6",
+                "color": "#f37021",
+                "items": [
+                    "2 Códigos de Ahorro de (12 Cent € /L ) en combustible en las GASOLINERAS GALP.com",
+                    "1 Bono de 2 Noches de hotel Válido para 2 Pers (Solo Alojamiento gratuito).",
+                    "1 Cupón Desc. Del 5% en Web/Tienda en APPLE.com",
+                    "2 Participaciones gratis para el SORTEO de productos valorados en 3500 €. a consumir en APPLE.com"
+                ],
+                "logo": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg"
+            },
+            {
+                "id": "fashion",
+                "name": "PACK MODA",
+                "subtitle": "",
+                "price": "7",
+                "color": "#4caf50",
+                "items": [
+                    "3 Códigos de Ahorro de (12 Cent € /L ) en combustible en las GASOLINERAS GALP.com",
+                    "2 Bonos de 2 Noches de hotel Válido para 2 Pers (Solo Alojamiento gratuito).",
+                    "1 Cupón Desc. Del 5% en ZARA.com",
+                    "3 Participaciones gratis para el SORTEO de productos valorados en 4500 €. a consumir en ZARA.com"
+                ],
+                "logo": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Zara_Logo.svg"
+            },
+            {
+                "id": "cosmetic",
+                "name": "PACK COSMETICA",
+                "subtitle": "",
+                "price": "8",
+                "color": "#0071bc",
+                "items": [
+                    "4 Códigos de Ahorro de (12 Cent € /L ) en combustible en las GASOLINERAS GALP.com",
+                    "3 Bonos de 2 Noches de hotel Válido para 2 Pers (Solo Alojamiento gratuito).",
+                    "1 Cupón Desc. Del 5% en DRUNI.com",
+                    "4 Participaciones gratis para el SORTEO de productos valorados en 5500 €. a consumir en DRUNI.com"
+                ],
+                "logo": "https://static.brand.druni.es/logo-druni.svg"
+            },
+            {
+                "id": "travel",
+                "name": "PACK CARIBE",
+                "subtitle": "Todo incluido 7 noches/9 días 2 pers",
+                "price": "9",
+                "color": "#ce1126",
+                "items": [
+                    "5 Códigos de Ahorro de (12 Cent € /L ) en combustible en las GASOLINERAS GALP.com",
+                    "4 Bonos de 2 Noches de hotel Válido para 2 Pers (Solo Alojamiento gratuito).",
+                    "1 Cupón Desc. Del 5% en RIU.com",
+                    "5 Participaciones gratis para el SORTEO de productos valorados en 6500 €. a consumir en RIU.com"
+                ],
+                "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Riu_Hotels_%26_Resorts_logo.svg/1200px-Riu_Hotels_%26_Resorts_logo.svg.png"
+            }
+        ]
+    }
+}
